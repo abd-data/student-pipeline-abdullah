@@ -1,0 +1,1 @@
+variable "email" { type = string }
