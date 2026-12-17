@@ -4,7 +4,7 @@ os.environ['S3_BUCKET'] = 'test-bucket'
 
 def test_lambda_import():
     import importlib.util
-    spec = importlib.util.spec_from_file_location('app', 'lambda/app.py')
+    spec = importlib.util.spec_from_file_location('app', 'modules/lambda/scripts/app.py')
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     assert hasattr(mod, 'lambda_handler')
