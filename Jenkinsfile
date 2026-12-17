@@ -50,10 +50,11 @@ pipeline {
                 sh '''
                     echo "Triggering pipeline smoke test..."
                     STATE_MACHINE_ARN=$(terraform output -raw state_machine_arn)
-                    aws stepfunctions start-execution \\
-                      --state-machine-arn $STATE_MACHINE_ARN \\
-                      --region $AWS_REGION \\
-                      --profile $AWS_PROFILE
+-                   aws stepfunctions start-execution \\
+-                     --state-machine-arn $STATE_MACHINE_ARN \\
+-                     --region $AWS_REGION \\
+-                     --profile $AWS_PROFILE
++                   python3 -c "import boto3; s = boto3.Session(profile_name='$AWS_PROFILE', region_name='$AWS_REGION'); r = s.client('stepfunctions').start_execution(stateMachineArn='$STATE_MACHINE_ARN'); print('Started:', r['executionArn'])"
                     echo "Step Functions started — pipeline is running!"
                 '''
             }
