@@ -29,7 +29,11 @@ pipeline {
         }
 
         stage('Terraform Apply') {
-            when { branch 'main' }
+            when {
+                expression {
+                    return env.GIT_BRANCH in ['origin/main', 'main']
+                }
+            }
             steps {
                 sh 'terraform apply -auto-approve tfplan'
                 echo 'Infrastructure deployed to AWS!'
@@ -37,7 +41,11 @@ pipeline {
         }
 
         stage('Smoke Test') {
-            when { branch 'main' }
+            when {
+                expression {
+                    return env.GIT_BRANCH in ['origin/main', 'main']
+                }
+            }
             steps {
                 sh '''
                     echo "Triggering pipeline smoke test..."
