@@ -12,32 +12,26 @@ pipeline {
             }
         }
 
-stage('Validate') {
+        stage('Validate') {
             steps {
                 sh 'python3 -m pytest tests/ -v'
-                dir('terraform') {
-                    sh 'terraform init -backend=false'
-                    sh 'terraform validate'
-                }
+                sh 'terraform init -backend=false'
+                sh 'terraform validate'
                 echo 'Validation passed'
             }
         }
 
         stage('Terraform Plan') {
             steps {
-                dir('terraform') {
-                    sh 'terraform init'
-                    sh 'terraform plan -out=tfplan'
-                }
+                sh 'terraform init'
+                sh 'terraform plan -out=tfplan'
             }
         }
 
         stage('Terraform Apply') {
             when { branch 'main' }
             steps {
-                dir('terraform') {
-                    sh 'terraform apply -auto-approve tfplan'
-                }
+                sh 'terraform apply -auto-approve tfplan'
                 echo 'Infrastructure deployed to AWS!'
             }
         }
@@ -47,7 +41,7 @@ stage('Validate') {
             steps {
                 sh '''
                     echo "Triggering pipeline smoke test..."
-                    STATE_MACHINE_ARN=$(cd terraform && terraform output -raw state_machine_arn)
+                    STATE_MACHINE_ARN=$(terraform output -raw state_machine_arn)
                     aws stepfunctions start-execution \\
                       --state-machine-arn $STATE_MACHINE_ARN \\
                       --region $AWS_REGION \\
