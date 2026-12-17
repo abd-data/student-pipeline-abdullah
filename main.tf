@@ -32,7 +32,7 @@ module "bronze_to_silver" {
   job_name        = "bronze-to-silver-abdullah"
   script_filename = "bronze_to_silver.py"
   role_arn        = module.iam.glue_role_arn
-  bucket_name     = var.bucket_name
+  bucket_name     = module.s3.bucket_name 
 }
 
 module "silver_to_gold" {
@@ -40,7 +40,7 @@ module "silver_to_gold" {
   job_name        = "silver-to-gold-abdullah"
   script_filename = "silver_to_gold.py"
   role_arn        = module.iam.glue_role_arn
-  bucket_name     = var.bucket_name
+  bucket_name     = module.s3.bucket_name 
 }
 
 # ── Glue Crawler ──
