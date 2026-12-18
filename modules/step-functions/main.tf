@@ -1,5 +1,5 @@
 resource "aws_sfn_state_machine" "this" {
-  name     = "student-pipeline-orchestrator-new-ismaeel"
+  name     = "student-pipeline-orchestrator-new-abdullah"
   role_arn = var.role_arn
 
   definition = jsonencode({
