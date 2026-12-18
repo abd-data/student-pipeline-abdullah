@@ -1,5 +1,5 @@
 sso_profile        = "aws-data-engineering-abdullah"
 bucket_name        = "student-data-pipeline-abdullah"
-api_base_url       = "http://18.175.172.171:5000"
+api_base_url       = "http://13.43.89.172:5000"
 notification_email = "abdullah.albashed@informationtechconsultants.co.uk"
 project_name       = "student-pipeline-abdullah"
