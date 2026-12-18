@@ -1,5 +1,5 @@
 resource "aws_sfn_state_machine" "this" {
-  name     = "student-pipeline-orchestrator-abdullah"
+  name     = "student-pipeline-orchestrator-new-ismaeel"
   role_arn = var.role_arn
 
   definition = jsonencode({
@@ -15,11 +15,19 @@ resource "aws_sfn_state_machine" "this" {
       }
       WaitForFile = { Type = "Wait", Seconds = 60, Next = "TransformToSilver" }
       TransformToSilver = {
-        Type = "Task"
-        Resource = "arn:aws:states:::glue:startJobRun.sync"
+        Type       = "Task"
+        Resource   = "arn:aws:states:::glue:startJobRun.sync"
         Parameters = { JobName = var.glue_job_name }
-        Next = "NotifySuccess"
-        Catch = [{ ErrorEquals = ["States.ALL"], Next = "NotifyFailure" }]
+        Next       = "TransformToGold"                     # was NotifySuccess
+        Catch      = [{ ErrorEquals = ["States.ALL"], Next = "NotifyFailure" }]
+      }
+
+      TransformToGold = {
+        Type       = "Task"
+        Resource   = "arn:aws:states:::glue:startJobRun.sync"
+        Parameters = { JobName = var.gold_job_name }
+        Next       = "NotifySuccess"
+        Catch      = [{ ErrorEquals = ["States.ALL"], Next = "NotifyFailure" }]
       }
       NotifySuccess = {
         Type = "Task"

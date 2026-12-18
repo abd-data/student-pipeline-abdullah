@@ -60,6 +60,7 @@ module "step_functions" {
   role_arn      = module.iam.sfn_role_arn
   lambda_name   = module.lambda.function_name
   glue_job_name = module.bronze_to_silver.job_name
+  gold_job_name = module.silver_to_gold.job_name
   sns_topic_arn = module.sns.topic_arn
 }
 
