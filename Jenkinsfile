@@ -48,14 +48,28 @@ pipeline {
             }
             steps {
                 sh '''
-                    echo "Triggering pipeline smoke test..."
-                    STATE_MACHINE_ARN=$(terraform output -raw state_machine_arn)
-                    aws stepfunctions start-execution \\
-                      --state-machine-arn $STATE_MACHINE_ARN \\
-                      --region $AWS_REGION \\
-                      --profile $AWS_PROFILE
-                    echo "Step Functions started — pipeline is running!"
-                '''
+                        echo "Triggering pipeline smoke test..."
+
+                        STATE_MACHINE_ARN=$(terraform output -raw state_machine_arn)
+
+                        # Fix AWS CLI read-only cache issue
+                        umask 077
+                        AWS_HOME=$(mktemp -d)
+                        trap 'rm -rf "$AWS_HOME"' EXIT
+
+                        mkdir -p "$AWS_HOME/.aws"
+                        cp -R /var/jenkins_home/.aws/. "$AWS_HOME/.aws/"
+                        chmod -R u+rwX "$AWS_HOME/.aws"
+                        export HOME="$AWS_HOME"
+
+                        # Trigger Step Functions
+                        aws stepfunctions start-execution \
+                            --state-machine-arn "$STATE_MACHINE_ARN" \
+                            --region "$AWS_REGION" \
+                            --profile "$AWS_PROFILE"
+
+                        echo "Step Functions started - pipeline is running!"
+                    '''
             }
         }
     }
